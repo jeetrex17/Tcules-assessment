@@ -168,6 +168,30 @@ export type Decision = {
   source_quote: string | null;
 };
 
+/* ------------------------------------------------------------------ */
+/* Workspace (client) model                                            */
+/* ------------------------------------------------------------------ */
+
+export type TranscriptSegment = {
+  id: string;
+  speaker: string;
+  time: string | null; // "00:04:12" as written in the transcript
+  text: string;
+};
+
+export type SourceType = "notes" | "transcript";
+
+/** A meeting as the UI uses it: decisions and parsed transcript inline. */
+export type WorkspaceMeeting = Meeting & {
+  attendees: string[];
+  source_type: SourceType;
+  transcript: TranscriptSegment[] | null;
+  decisions: Decision[];
+};
+
+export type ExtractionMode = "ai" | "rules";
+export type ExtractionResponse = ExtractionResult & { mode: ExtractionMode };
+
 /** Meeting row plus task counts, for the sidebar. */
 export type MeetingSummary = Pick<Meeting, "id" | "title" | "meeting_date"> & {
   task_count: number;

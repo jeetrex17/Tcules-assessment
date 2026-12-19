@@ -1,5 +1,5 @@
 import { ExtractionError, extractFromNotes } from "@/lib/extract";
-import { ExtractRequest, type ApiResult, type ExtractionResult } from "@/lib/types";
+import { ExtractRequest, type ApiResult, type ExtractionResponse } from "@/lib/types";
 
 export const maxDuration = 60;
 
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
 
   try {
     const data = await extractFromNotes(parsed.data);
-    return Response.json({ data } satisfies ApiResult<ExtractionResult>);
+    return Response.json({ data } satisfies ApiResult<ExtractionResponse>);
   } catch (error) {
     const status = error instanceof ExtractionError ? error.status : 500;
     const message =

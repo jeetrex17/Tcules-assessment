@@ -4,9 +4,10 @@ import { groq } from "@ai-sdk/groq";
 import { generateText, Output } from "ai";
 import { format, parseISO } from "date-fns";
 import { postprocessExtraction } from "./postprocess";
-import { LlmExtraction, type ExtractRequest, type ExtractionResult } from "./types";
+import { extractWithRules } from "./rules-extract";
+import { LlmExtraction, type ExtractRequest, type ExtractionResponse } from "./types";
 
-const DEFAULT_MODEL = "moonshotai/kimi-k2-instruct-0905";
+const DEFAULT_MODEL = "openai/gpt-oss-120b";
 const TIMEOUT_MS = 30_000;
 
 const SYSTEM_PROMPT = `You turn raw meeting notes into structured, trackable work.
@@ -30,7 +31,11 @@ Rules for tasks:
 - source_quote: copy the sentence(s) the task came from VERBATIM from the notes.
 - Merge duplicates. Split one sentence into several tasks when different people own parts.
 - Ignore pure status updates and things already done.
-- If there are no action items, return an empty tasks array. Do not invent work.`;
+- If there are no action items, return an empty tasks array. Do not invent work.
+
+The input may be free-form notes or a speaker-labelled transcript ("Name: text").
+In a transcript, when a speaker commits themselves ("I'll", "I will", "let me"),
+that speaker is the owner.`;
 
 export class ExtractionError extends Error {
   constructor(message: string, readonly status: number) {
@@ -38,9 +43,11 @@ export class ExtractionError extends Error {
   }
 }
 
-export async function extractFromNotes(input: ExtractRequest): Promise<ExtractionResult> {
+export async function extractFromNotes(input: ExtractRequest): Promise<ExtractionResponse> {
+  // No key configured: fall back to offline rules so the demo always works.
   if (!process.env.GROQ_API_KEY) {
-    throw new ExtractionError("The server is missing GROQ_API_KEY.", 500);
+    const raw = extractWithRules(input.notes, input.meetingDate);
+    return { ...postprocessExtraction(raw, input.notes), mode: "rules" };
   }
 
   const meetingDay = format(parseISO(input.meetingDate), "EEEE");
@@ -71,7 +78,7 @@ export async function extractFromNotes(input: ExtractRequest): Promise<Extractio
     if (!parsed.success) {
       throw new ExtractionError("The AI returned an unexpected format. Please try again.", 502);
     }
-    return postprocessExtraction(parsed.data, input.notes);
+    return { ...postprocessExtraction(parsed.data, input.notes), mode: "ai" };
   } catch (error) {
     if (error instanceof ExtractionError) throw error;
     // Log the error type only, never the notes content.
