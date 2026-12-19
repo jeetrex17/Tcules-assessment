@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export function AiSummaryCard({
   summary,
   decisions,
-  label = "AI-generated",
+  label,
   className,
 }: {
   summary: string | null;
@@ -19,7 +19,9 @@ export function AiSummaryCard({
       <header className="mb-2 flex items-center gap-2">
         <SparklesIcon className="size-4 text-primary" aria-hidden />
         <h2 className="text-sm font-semibold">AI summary</h2>
-        <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary">{label}</span>
+        {label && (
+          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary">{label}</span>
+        )}
       </header>
       <p className="text-sm leading-relaxed">{summary || "No summary."}</p>
       {decisions && decisions.length > 0 && (

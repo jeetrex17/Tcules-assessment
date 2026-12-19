@@ -138,7 +138,7 @@ function NewMeetingForm() {
         <div className="space-y-4">
           <AiSummaryCard
             summary={result.summary}
-            label={result.mode === "ai" ? "AI-generated · Groq" : "Offline rules, no AI"}
+            label={result.mode === "ai" ? undefined : "Offline rules, no AI"}
           />
 
           <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
